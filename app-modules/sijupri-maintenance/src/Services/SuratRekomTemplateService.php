@@ -12,9 +12,11 @@ use Eyegil\SijupriMaintenance\Models\SuratRekomTemplate;
 use Eyegil\SijupriUkom\Models\UkomGrade;
 use Eyegil\SijupriUkom\Services\ParticipantUkomService;
 use Eyegil\Base\Exceptions\BusinessException;
+use Eyegil\SijupriSiap\Models\JF;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class SuratRekomTemplateService
 {
@@ -96,95 +98,214 @@ class SuratRekomTemplateService
         $suratRekomTemplate = SuratRekomTemplate::findOrThrowNotFound(self::CODE);
 
         $files = [];
+
+        $rarFileName = Carbon::now()->format('Ymd_His') . '.rar';
+
+        $suratRekomProcess = new SuratRekomProcess();
+        $suratRekomProcess->type = "generate_ukom";
+        $suratRekomProcess->status = "IN_PROCESS";
+        $suratRekomProcess->file_name = $rarFileName;
+        $suratRekomProcess->saveWithUUid();
+
+
+        $qrSize = 300; // Fixed size of your QR code
+        $logoPath = storage_path('app/assets/logo.png');
+        $resizedLogo = null;
+        $logoX = 0;
+        $logoY = 0;
+        $newLogoWidth = 0;
+        $newLogoHeight = 0;
         try {
             if ($ukomGradeList->isEmpty()) {
                 throw new BusinessException("nothing to generate", "");
             }
 
-            $rarFileName = Carbon::now()->format('Ymd_His') . '.rar';
+            if (file_exists($logoPath)) {
+                $logo = imagecreatefrompng($logoPath);
+                $logoWidth = imagesx($logo);
+                $logoHeight = imagesy($logo);
 
-            $suratRekomProcess = new SuratRekomProcess();
-            $suratRekomProcess->type = "generate_ukom";
-            $suratRekomProcess->status = "IN_PROCESS";
-            $suratRekomProcess->file_name = $rarFileName;
-            $suratRekomProcess->saveWithUUid();
+                // Calculate new dimensions (1/5th of the QR width)
+                $newLogoWidth = $qrSize / 5;
+                $newLogoHeight = ($logoHeight / $logoWidth) * $newLogoWidth;
+
+                // Create the resized logo canvas
+                $resizedLogo = imagecreatetruecolor($newLogoWidth, $newLogoHeight);
+                imagealphablending($resizedLogo, false);
+                imagesavealpha($resizedLogo, true);
+
+                // Resize the logo
+                imagecopyresampled(
+                    $resizedLogo,
+                    $logo,
+                    0,
+                    0,
+                    0,
+                    0,
+                    $newLogoWidth,
+                    $newLogoHeight,
+                    $logoWidth,
+                    $logoHeight
+                );
+
+                // Calculate center coordinates
+                $logoX = ($qrSize - $newLogoWidth) / 2;
+                $logoY = ($qrSize - $newLogoHeight) / 2;
+
+                imagedestroy($logo); // Free memory for the original logo
+            }
 
             foreach ($ukomGradeList as $key => $ukomGrade) {
                 $template = $suratRekomTemplate->template;
 
                 $num_code2 = $this->counterService->counter(self::CODE, function (Counter $counter) {
-                    // return Carbon::parse($counter->last_updated)->isCurrentYear();
                     return false;
                 });
 
                 $nip = $ukomGrade->participantUkom->nip;
-                $name = $ukomGrade->participantUkom->name;
+                $isJf = $ukomGrade->participantUkom->participant_status === 'jf';
+                $jf = JF::where("nip", $nip)->first();
+
+                if ($isJf) {
+                    $name = $jf->user->name;
+                } else {
+                    $name = $ukomGrade->participantUkom->name;
+                }
+
                 $pangkat = $ukomGrade->participantUkom->pangkat->name;
                 $golongan = $ukomGrade->participantUkom->pangkat->golongan;
-                $tmt_pangkat = $ukomGrade->participantUkom->tmt_pangkat;
+                $tmt_pangkat = Carbon::parse($ukomGrade->participantUkom->tmt_pangkat)->format('d-m-Y');
                 $pendidikan = optional($ukomGrade->participantUkom->pendidikanTerakhir)->name;
-                $tempat_lahir = $ukomGrade->participantUkom->tempat_lahir;
-                $tanggal_lahir = $ukomGrade->participantUkom->tanggal_lahir;
-                $jabatan_fungsional = optional($ukomGrade->participantUkom->nextJabatan)->name;
-                $tmt_jabatan = $ukomGrade->participantUkom->tmt_jabatan;
-                $unit_kerja_name = $ukomGrade->participantUkom->unit_kerja_name;
+                $jurusan = $ukomGrade->participantUkom->jurusan ?? "";
+
+                $tempat_lahir = '';
+                $tanggal_lahir = '';
+                if ($isJf) {
+                    $tempat_lahir = $jf->tempat_lahir;
+                    $tanggal_lahir = Carbon::parse($jf->tanggal_lahir)->format('d-m-Y');
+                } else {
+                    $tempat_lahir = $ukomGrade->participantUkom->tempat_lahir;
+                    $tanggal_lahir = Carbon::parse($ukomGrade->participantUkom->tanggal_lahir)->format('d-m-Y');
+                }
+
+                $jabatan_sekarang = $ukomGrade->participantUkom->jabatan_name;
+
+                $jabatan_tujuan = $ukomGrade->participantUkom->nextJabatan->name;
+                $jenjang_tujuan = $ukomGrade->participantUkom->nextJenjang->name;
+                $tmt_jabatan = Carbon::parse($ukomGrade->participantUkom->tmt_jabatan)->format('d-m-Y');
+                $unit_kerja_name = ucwords(strtolower($ukomGrade->participantUkom->unit_kerja_name));
 
                 $instansi_name = '';
-
-
-                if ($ukomGrade->participantUkom->unitKerja && $ukomGrade->participantUkom->unitKerja->instansi) {
-                    $instansi = $ukomGrade->participantUkom->unitKerja;
+                if ($isJf) {
+                    $instansi = $jf->instansi;
 
                     if ($instansi->instansi_type_code == "IT1") {
-                        $instansi_name = "Kementerian perdagangan";
+                        $instansi_name = "Kementerian Perdagangan";
                     } else if ($instansi->instansi_type_code == "IT2") {
                         $instansi_name = $instansi->name;
                     } else if ($instansi->instansi_type_code == "IT3") {
-                        $instansi_name = "Pemerintahan daerah provinsi " . $instansi->provinsi->name;
+                        $instansi_name = "Pemerintahan Daerah Provinsi " . ucwords(strtolower($instansi->provinsi->name));
                     } else if ($instansi->instansi_type_code == "IT4") {
-                        $instansi_name = "Pemerintahan daerah kabupaten " . $instansi->kabupaten->name;
+                        $instansi_name = "Pemerintahan Daerah Kabupaten " . ucwords(strtolower($instansi->kabupaten->name));
                     } else if ($instansi->instansi_type_code == "IT5") {
-                        $instansi_name = "Pemerintahan daerah kota " . $instansi->kota->name;
+                        $instansi_name = "Pemerintahan Daerah Kota " . ucwords(strtolower($instansi->kota->name));
                     }
                 } else {
                     $provinsi = $ukomGrade->participantUkom->provinsi;
                     $kabupatenKota = $ukomGrade->participantUkom->kabupatenKota;
 
                     if ($provinsi) {
-                        $instansi_name = "Pemerintahan daerah provinsi " . $provinsi->name;
+                        $instansi_name = "Pemerintahan Daerah Provinsi " . ucwords(strtolower($provinsi->name ?? ''));
                     }
                     if ($kabupatenKota) {
                         if ($kabupatenKota->type == "KABUPATEN") {
-                            $instansi_name = "Pemerintahan daerah kabupaten " . $kabupatenKota->name;
+                            $instansi_name = "Pemerintahan Daerah Kabupaten " . ucwords(strtolower($kabupatenKota->name ?? ''));
                         } else {
-                            $instansi_name = "Pemerintahan daerah kota " . $kabupatenKota->name;
+                            $instansi_name = "Pemerintahan Daerah Kota " . ucwords(strtolower($kabupatenKota->name ?? ''));
                         }
                     }
+
                 }
 
                 if (empty($instansi_name)) {
-                    $instansi_name = ucwords(str_replace('_', ' ', strtolower($ukomGrade->participantUkom->jenis_instansi ?? '')));
+                    if ($ukomGrade->participantUkom->jenis_instansi == "KEMENTERIAN_ESDM") {
+                        $instansi_name = "Kementerian ESDM";
+                    } else {
+                        $instansi_name = ucwords(str_replace('_', ' ', strtolower($ukomGrade->participantUkom->jenis_instansi ?? '')));
+                    }
                 }
 
                 if ($ukomGrade->ukmsk == null && $ukomGrade->score == null) {
                     $teknis_percentage = '100';
                     $mansoskul_percentage = '0';
-                    $nilai_teknis = $ukomGrade->ukt;
-                    $bobot_teknis = $ukomGrade->nb_ukt;
+                    $nilai_teknis = number_format((float) $ukomGrade->ukt, 2, '.', '');
+                    $bobot_teknis = number_format((float) $ukomGrade->nb_ukt, 2, '.', '');
                     $nilai_manajerial = '-';
                     $bobot_manajerial = '-';
                 } else {
                     $teknis_percentage = '50';
                     $mansoskul_percentage = '50';
-                    $nilai_teknis = $ukomGrade->ukt;
-                    $bobot_teknis = $ukomGrade->nb_ukt;
-                    $nilai_manajerial = $ukomGrade->jpm;
-                    $bobot_manajerial = $ukomGrade->ukmsk;
+                    $nilai_teknis = number_format((float) $ukomGrade->ukt, 2, '.', '');
+                    $bobot_teknis = number_format((float) $ukomGrade->nb_ukt, 2, '.', '');
+                    $nilai_manajerial = number_format((float) $ukomGrade->jpm, 2, '.', '');
+                    $bobot_manajerial = number_format((float) $ukomGrade->ukmsk, 2, '.', '');
                 }
 
-                $nilai_akhir = $ukomGrade->grade;
-                $jabatan_tujuan = $ukomGrade->participantUkom->nextJabatan->name;
-                $jenjang_tujuan = $ukomGrade->participantUkom->nextJenjang->name;
+                $nilai_akhir = number_format((float) $ukomGrade->grade, 2, '.', '');
+
+                Log::debug('Template variables', [
+                    'num_code2' => $num_code2,
+                    'nip' => $nip,
+                    'name' => $name,
+                    'pangkat' => $pangkat,
+                    'golongan' => $golongan,
+                    'tmt_pangkat' => $tmt_pangkat,
+                    'pendidikan' => $pendidikan,
+                    'jurusan' => $jurusan,
+                    'tempat_lahir' => $tempat_lahir,
+                    'tanggal_lahir' => $tanggal_lahir,
+                    'tmt_jabatan' => $tmt_jabatan,
+                    'unit_kerja_name' => $unit_kerja_name,
+                    'instansi_name' => $instansi_name,
+                    'nilai_teknis' => $nilai_teknis,
+                    'nilai_manajerial' => $nilai_manajerial,
+                    'bobot_teknis' => $bobot_teknis,
+                    'bobot_manajerial' => $bobot_manajerial,
+                    'nilai_akhir' => $nilai_akhir,
+                    'jabatan_sekarang' => $jabatan_sekarang,
+                    'jabatan_tujuan' => $jabatan_tujuan,
+                    'jenjang_tujuan' => $jenjang_tujuan,
+                    'teknis_percentage' => $teknis_percentage,
+                    'mansoskul_percentage' => $mansoskul_percentage,
+                ]);
+
+                $page_url = config("eyegil.client_url") . '/ukom/detail/' . $ukomGrade->participantUkom->id;
+                $qr = QrCode::format('png')->size($qrSize)->errorCorrection('H')->generate($page_url);
+
+                $qrImage = imagecreatefromstring($qr);
+
+                // Stamp the pre-processed logo onto the QR code
+                if ($resizedLogo) {
+                    imagecopy(
+                        $qrImage,
+                        $resizedLogo,
+                        $logoX,
+                        $logoY,
+                        0,
+                        0,
+                        $newLogoWidth,
+                        $newLogoHeight
+                    );
+                }
+
+                // Convert to base64
+                ob_start();
+                imagepng($qrImage);
+                $imageData = ob_get_clean();
+                $qr_code = base64_encode($imageData);
+
+                imagedestroy($qrImage);
+
 
                 $template = str_replace('{{$num_code2}}', $num_code2, $template);
                 $template = str_replace('{{$nip}}', $nip, $template);
@@ -193,9 +314,9 @@ class SuratRekomTemplateService
                 $template = str_replace('{{$golongan}}', $golongan, $template);
                 $template = str_replace('{{$tmt_pangkat}}', $tmt_pangkat, $template);
                 $template = str_replace('{{$pendidikan}}', $pendidikan, $template);
+                $template = str_replace('{{$jurusan}}', $jurusan, $template);
                 $template = str_replace('{{$tempat_lahir}}', $tempat_lahir, $template);
                 $template = str_replace('{{$tanggal_lahir}}', $tanggal_lahir, $template);
-                $template = str_replace('{{$jabatan_fungsional}}', $jabatan_fungsional, $template);
                 $template = str_replace('{{$tmt_jabatan}}', $tmt_jabatan, $template);
                 $template = str_replace('{{$unit_kerja_name}}', $unit_kerja_name, $template);
                 $template = str_replace('{{$instansi_name}}', $instansi_name, $template);
@@ -204,10 +325,12 @@ class SuratRekomTemplateService
                 $template = str_replace('{{$bobot_teknis}}', $bobot_teknis, $template);
                 $template = str_replace('{{$bobot_manajerial}}', $bobot_manajerial, $template);
                 $template = str_replace('{{$nilai_akhir}}', $nilai_akhir, $template);
+                $template = str_replace('{{$jabatan_sekarang}}', $jabatan_sekarang, $template);
                 $template = str_replace('{{$jabatan_tujuan}}', $jabatan_tujuan, $template);
                 $template = str_replace('{{$jenjang_tujuan}}', $jenjang_tujuan, $template);
                 $template = str_replace('{{$teknis_percentage}}', $teknis_percentage, $template);
                 $template = str_replace('{{$mansoskul_percentage}}', $mansoskul_percentage, $template);
+                $template = str_replace('{{$qr_code}}', $qr_code, $template);
 
                 $file = storage_path('app/temp');
                 if (!file_exists($file)) {
@@ -248,6 +371,9 @@ class SuratRekomTemplateService
                 if (file_exists($filePath)) {
                     unlink($filePath);
                 }
+            }
+            if ($resizedLogo) {
+                imagedestroy($resizedLogo);
             }
         }
     }

@@ -30,7 +30,7 @@ class ParticipantSchedule extends Updatable
     #[Column(["type" => "datetime", 'nullable' => true])]
     private $personal_schedule_end;
 
-    
+
     #[Column(["type" => "boolean", "default" => false])]
     private $examined;
 
@@ -48,6 +48,12 @@ class ParticipantSchedule extends Updatable
     public function examSchedule()
     {
         return $this->belongsTo(ExamSchedule::class, "exam_schedule_id", "id");
+    }
+
+    public function examGrade()
+    {
+        return $this->hasOne(ExamGrade::class, 'exam_schedule_id', 'exam_schedule_id')
+            ->whereColumn('participant_id', 'participant_id');
     }
 
     public function examQuestionList($participant_id)

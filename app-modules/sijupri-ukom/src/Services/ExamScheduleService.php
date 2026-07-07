@@ -26,8 +26,6 @@ use Eyegil\SijupriUkom\Models\ExamConfiguration;
 use Eyegil\SijupriUkom\Models\ExamGrade;
 use Eyegil\SijupriUkom\Models\ExaminerRoomUkom;
 use Eyegil\SijupriUkom\Models\ExaminerSchedule;
-use Eyegil\SijupriUkom\Models\ExaminerUkom;
-use Eyegil\SijupriUkom\Models\ExamQuestion;
 use Eyegil\SijupriUkom\Models\ExamSchedule;
 use Eyegil\SijupriUkom\Models\ExamScheduleSupervised;
 use Eyegil\SijupriUkom\Models\ParticipantRoomUkom;
@@ -54,6 +52,14 @@ class ExamScheduleService
 
         if (isset($queryParams['participant_id'])) {
             $query->where('participant_id', $queryParams['participant_id']);
+        }
+
+        if (isset($queryParams['is_graded']) && trim($queryParams['is_graded']) !== '') {
+            if ($queryParams['is_graded'] === 'true') {
+                $query->where('examined', true);
+            } else if ($queryParams['is_graded'] === 'false') {
+                $query->where('examined', false);
+            }
         }
 
         if (isset($queryParams['start_date']) && isset($queryParams['end_date'])) {

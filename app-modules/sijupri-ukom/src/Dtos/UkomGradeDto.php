@@ -20,6 +20,13 @@ class UkomGradeDto extends BaseDto
     public $nb_seminar;
     public $seminar_grade_id;
     public $seminar_grade_score;
+    
+    public $makalah_grade_id;
+    public $makalah_grade_score;
+
+    public $nb_seminar_makalah;
+
+    public $score_seminar_makalah;
 
     public $nb_praktik;
     public $praktik_grade_id;

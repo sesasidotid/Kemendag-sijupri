@@ -64,7 +64,9 @@ class ParticipantUkomService
         return ParticipantUkom::where(function ($query) use ($user_id_or_email) {
             $query->where("nip", $user_id_or_email)
                 ->orWhere("email", $user_id_or_email);
-        })->latest("date_created")->first();
+        })
+            ->latest("date_created")
+            ->first();
     }
 
     public function findByNipOrEmail($user_id_or_email)

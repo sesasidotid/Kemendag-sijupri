@@ -25,9 +25,7 @@ class UkomGradeService
                 ->leftJoin("ukm_participant", "ukm_participant.id", $instance->getTable() . ".participant_id")
                 ->leftJoin("ukm_participant_room", "ukm_participant_room.participant_id", "ukm_participant.id")
                 ->leftJoin("ukm_room", "ukm_room.id", "ukm_participant_room.room_id")
-                // ->leftJoin("mnt_jabatan as tja", "tja.code", "ukm_participant.jabatan_code")
                 ->leftJoin("mnt_jabatan as tjan", "tjan.code", "ukm_participant.next_jabatan_code")
-                // ->leftJoin("mnt_jenjang as tjj", "tjj.code", "ukm_participant.jenjang_code")
                 ->leftJoin("mnt_jenjang as tjjn", "tjjn.code", "ukm_participant.next_jenjang_code");
         })->setOrderQueries(function (Pageable $instance, Builder $query) {
             if (empty($instance->sort)) {
@@ -70,7 +68,13 @@ class UkomGradeService
             });
         }
 
-        return $query->first();
+        $result = $query->first();
+        $resultArray = $result->toArray();
+        if ($result->seminarGrade?->score && $result->makalahGrade?->score ) {
+            $resultArray["seminar_makalah_score"] = ((float) $result->seminarGrade?->score) + ((float) $result->makalahGrade?->score);
+        }
+
+        return $resultArray;
     }
 
     public function delete($id)

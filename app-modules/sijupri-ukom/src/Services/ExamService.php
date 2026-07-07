@@ -212,7 +212,7 @@ class ExamService
 
     public function getExamPageExaminer($exam_schedule_id, $participant_id, $page = 1, $limit = 10)
     {
-        $this->generateExamQuestion($this->examScheduleService->findById($exam_schedule_id), $participant_id->getDetails("participant_id"));
+        $this->generateExamQuestion($this->examScheduleService->findById($exam_schedule_id), $participant_id);
 
         $search = ExamQuestion::with(["answer", "question", "question.choices", "question.checkList"])
             ->where("exam_schedule_id", $exam_schedule_id)

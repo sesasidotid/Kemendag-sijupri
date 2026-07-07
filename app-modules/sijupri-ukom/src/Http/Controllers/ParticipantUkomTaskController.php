@@ -72,6 +72,7 @@ class ParticipantUkomTaskController
         unset($query['eq_next_jenjang_code']);
         unset($query['eq_jenis_ukom']);
         unset($query['like_nip']);
+        unset($query['eq_nip']);
         unset($query['like_name']);
 
         $pendingTaskSearch = $this->participantUkomTaskService->findFailedSearch(new Pageable($query), $request->query());

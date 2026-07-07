@@ -92,6 +92,7 @@ class ParticipantUkom extends Updatable
     #[Column(["type" => "string"])]
     private $jabatan_name;
     #[Column(["type" => "string", "foreign" => Jabatan::class])]
+    private $jabatan_code;
 
     #[Column(["type" => "date", "nullable" => true])]
     private $tmt_jabatan;

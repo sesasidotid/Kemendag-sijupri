@@ -24,6 +24,10 @@ class UkomGradeConverter
         if ($seminarGrade) {
             $ukomGradeDto->seminar_grade_score = $seminarGrade->score;
         }
+        $makalahGrade = $ukomGrade->makalahGrade;
+        if ($makalahGrade) {
+            $ukomGradeDto->makalah_grade_score = $makalahGrade->score;
+        }
         $praktikGrade = $ukomGrade->praktikGrade;
         if ($praktikGrade) {
             $ukomGradeDto->praktik_grade_score = $praktikGrade->score;
@@ -46,6 +50,11 @@ class UkomGradeConverter
         $roomUkom = $ukomGrade->roomUkom;
         if ($roomUkom) {
             $ukomGradeDto->room_ukom_name = $roomUkom->name;
+        }
+
+        if($makalahGrade && $seminarGrade) {
+            $ukomGradeDto->nb_seminar_makalah = $ukomGradeDto->nb_seminar;
+            $ukomGradeDto->score_seminar_makalah = $ukomGradeDto->seminar_grade_score + $ukomGradeDto->makalah_grade_score;
         }
 
         return $ukomGradeDto;

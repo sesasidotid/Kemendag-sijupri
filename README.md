@@ -64,3 +64,6 @@ build the app before using it by running this command
 php artisan config:cache
 php artisan route:cache
 ```
+
+
+D:\project\sesasi\php\sijupri-be\vendor\eyegil\report-jasper\engine\jasper-starter\bin\jasperstarter --locale en process "D:\project\sesasi\php\sijupri-be\storage\app\report\ukomGrade.jasper" -o "D:\project\sesasi\php\sijupri-be\storage\app\temp\ukomGrade2026_05_20_08_39_22" -f xlsx -P date_from="2025-09-01" date_to="2026-05-20" -t postgres -u sesasi -p sesasi123 -H 103.217.144.101 -n sijupri --db-port 5432 2>&1

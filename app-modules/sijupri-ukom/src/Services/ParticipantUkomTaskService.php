@@ -177,6 +177,9 @@ class ParticipantUkomTaskService
                 if (isset($queryParam['like_nip'])) {
                     $join->where('object_group', 'ILIKE', '%' . $queryParam['like_nip'] . '%');
                 }
+                if (isset($queryParam['eq_nip'])) {
+                    $join->where('object_group', $queryParam['eq_nip']);
+                }
                 if (isset($queryParam['like_name'])) {
                     $join->where('object_group', 'ILIKE', '%' . $queryParam['like_name'] . '%');
                 }
@@ -467,6 +470,11 @@ class ParticipantUkomTaskService
 
                 $participantUkomDto->user_id = $participantUser->id;
             }
+
+            $riwayatPendidikan = $jf->riwayatPendidikan;
+            $participantUkomDto->pendidikan_terakhir_code = $riwayatPendidikan->pendidikan_code;
+            $participantUkomDto->jurusan = $riwayatPendidikan->jurusan;
+
             $participantUkomDto->password = null;
 
             $participantUkomDto->id = Str::uuid();

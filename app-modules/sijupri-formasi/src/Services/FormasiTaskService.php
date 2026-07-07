@@ -123,6 +123,9 @@ class FormasiTaskService
     {
         return DB::transaction(function () use ($taskDto) {
             $pendingTask = $this->workflowService->findTaskById($taskDto->id);
+            if (!$pendingTask->task_status == TaskStatus::PENDING) {
+                throw new RecordNotFoundException("Pending Task not found with id " . $taskDto->id);
+            }
 
             switch ($pendingTask->flow_id) {
                 case FormasiFlow::FLOW_1->value:
@@ -232,13 +235,13 @@ class FormasiTaskService
                 $taskDto->remark
             );
 
-            if ($task->flow_code == FormasiFlow::FLOW_2->value) {
+            if ($task->flow_id == FormasiFlow::FLOW_2->value) {
                 $notificationDto = new NotificationDto();
                 $this->sendNotifyService->notifyVerifyFormasi($notificationDto);
-            } else if ($task->flow_code == FormasiFlow::FLOW_4->value) {
+            } else if ($task->flow_id == FormasiFlow::FLOW_4->value) {
                 $notificationDto = new NotificationDto();
                 $this->sendNotifyService->notifyRejectFormasi($notificationDto);
-            } else if ($task->flow_code == FormasiFlow::FLOW_3->value) {
+            } else if ($task->flow_id == FormasiFlow::FLOW_3->value) {
                 $notificationDto = new NotificationDto();
                 $this->sendNotifyService->notifyInviteFormasi($notificationDto);
             }

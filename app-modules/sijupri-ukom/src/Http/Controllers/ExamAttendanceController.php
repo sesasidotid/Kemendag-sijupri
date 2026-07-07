@@ -5,6 +5,7 @@ namespace Eyegil\SijupriUkom\Http\Controllers;
 use Eyegil\Base\Commons\Rest\Controller;
 use Eyegil\Base\Commons\Rest\Delete;
 use Eyegil\Base\Commons\Rest\Get;
+use Eyegil\SijupriUkom\Dtos\ExamAttendanceDto;
 use Eyegil\SijupriUkom\Services\ExamAttendanceService;
 use Eyegil\SijupriUkom\Services\ExamScheduleService;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class ExamAttendanceController
     }
 
     #[Get("/{exam_schedule_id}/{participant_ukom_id}")]
-    public function findAll(Request $request)
+    public function findByExamScheduleIdAndParticipantId(Request $request)
     {
         $examAttendance = $this->examAttendanceService->findByExamScheduleIdAndParticipantId(
             $request->exam_schedule_id,
@@ -27,10 +28,16 @@ class ExamAttendanceController
         );
         $examSchedule = $this->examScheduleService->findById($request->exam_schedule_id);
 
-        $examAttendanceData = $examAttendance->toArray();
-        $examAttendanceData["duration"] = $examSchedule->duration;
+        $examAttendanceDto = new ExamAttendanceDto();
+        if ($examAttendance) {
+            $examAttendanceDto->fromArray($examAttendance->toArray());
+        } else {
+            $examAttendanceDto->participant_ukom_id = $request->participant_ukom_id;
+            $examAttendanceDto->exam_schedule_id = $request->exam_schedule_id;
+        }
+        $examAttendanceDto->duration = $examSchedule->duration;
 
-        return $examAttendanceData;
+        return $examAttendanceDto;
     }
 
     #[Delete("/exam_schedule/{exam_schedule_id}")]

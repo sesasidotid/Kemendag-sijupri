@@ -9,6 +9,7 @@ use Eyegil\Base\Commons\Rest\Delete;
 use Eyegil\Base\Commons\Rest\Get;
 use Eyegil\Base\Commons\Rest\Post;
 use Eyegil\Base\Exceptions\BusinessException;
+use Eyegil\SijupriUkom\Jobs\MansoskulGradeJob;
 use Eyegil\SijupriUkom\Services\ExamGradeService;
 use Illuminate\Http\Request;
 
@@ -66,7 +67,7 @@ class ExamGradeController
     public function uploadBulk(Request $request)
     {
         $request->validate(["file_grade" => "required"]);
-        // UkomGradeJob::dispatch($request->file_grade);
+        MansoskulGradeJob::dispatch($request->file_grade);
     }
 
     #[Post("/trigger")]

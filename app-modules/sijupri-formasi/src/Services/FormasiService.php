@@ -25,7 +25,6 @@ class FormasiService
 
     public function findSearch(Pageable $pageable)
     {
-        $pageable->addEqual("formasi_status", FormasiStatus::ACTIVE->value);
         return $pageable->setOrderQueries(function (Pageable $instance, $query) {
             if (empty($instance->sort)) {
                 $query->orderBy($instance->getTable() . '.date_created', 'desc');

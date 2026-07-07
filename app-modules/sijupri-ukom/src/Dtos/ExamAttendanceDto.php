@@ -12,4 +12,7 @@ class ExamAttendanceDto extends BaseDto
     public $exam_schedule_id;
 
     public $status;
+
+    // only one use
+    public $duration;
 }

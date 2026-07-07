@@ -217,6 +217,8 @@ class UkomModuleService
                 $question = $this->questionService->saveV2($questionDto);
             }
 
+            $deletedAssociation = [];
+
             foreach ($data as $rowIndex => $value) {
                 if ($rowIndex == 0)
                     continue;
@@ -241,7 +243,11 @@ class UkomModuleService
                 $questionDto->association = "komponen";
                 $questionDto->association_id = $value[3];
 
-                $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::WAWANCARA, $questionDto->association, $questionDto->association_id);
+                $associationTempName = $questionDto->association . '-' . $questionDto->association_id;
+                if (!in_array($associationTempName, $deletedAssociation)) {
+                    $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::WAWANCARA, $questionDto->association, $questionDto->association_id);
+                    $deletedAssociation[] = $associationTempName;
+                }
                 $this->questionService->save($questionDto);
             }
         });
@@ -250,7 +256,7 @@ class UkomModuleService
     private function saveWawancaraFromSheet($data, $imageMap): void
     {
         DB::transaction(function () use ($data, $imageMap) {
-            $this->questionService->deleteByModuleId(ExamTypes::WAWANCARA);
+            $deletedAssociation = [];
 
             foreach ($data as $rowIndex => $value) {
                 if ($rowIndex == 0)
@@ -291,7 +297,11 @@ class UkomModuleService
                 $questionDto->association = $kompetensiIndikator->getTable();
                 $questionDto->association_id = $kompetensiIndikator->id;
 
-                $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::WAWANCARA, $questionDto->association, $questionDto->association_id);
+                $associationTempName = $questionDto->association . '-' . $questionDto->association_id;
+                if (!in_array($associationTempName, $deletedAssociation)) {
+                    $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::WAWANCARA, $questionDto->association, $questionDto->association_id);
+                    $deletedAssociation[] = $associationTempName;
+                }
                 $this->questionService->save($questionDto);
             }
         });
@@ -300,6 +310,8 @@ class UkomModuleService
     private function savePortofolioFromSheet($data, $imageMap): void
     {
         DB::transaction(function () use ($data, $imageMap) {
+            $deletedAssociation = [];
+
             foreach ($data as $rowIndex => $value) {
                 if ($rowIndex == 0)
                     continue;
@@ -335,12 +347,14 @@ class UkomModuleService
                     throw new RecordNotFoundException("code not found", ["code" => $value[3]]);
                 }
 
-
-
                 $questionDto->association = $kompetensiIndikator->getTable();
                 $questionDto->association_id = $kompetensiIndikator->id;
 
-                $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::PORTOFOLIO, $questionDto->association, $questionDto->association_id);
+                $associationTempName = $questionDto->association . '-' . $questionDto->association_id;
+                if (!in_array($associationTempName, $deletedAssociation)) {
+                    $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::PORTOFOLIO, $questionDto->association, $questionDto->association_id);
+                    $deletedAssociation[] = $associationTempName;
+                }
                 $this->questionService->save($questionDto);
             }
         });
