@@ -6,6 +6,8 @@ use Eyegil\Base\Commons\Migration\Column;
 use Eyegil\Base\Models\Updatable;
 use Eyegil\SecurityBase\Enums\UserStatus;
 use Eyegil\SecurityOauth2\Customs\UserPassportTrait;
+use Eyegil\SijupriSiap\Models\JF;
+use Eyegil\SijupriSiap\Models\UserInstansi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Auth\MustVerifyEmail;
@@ -74,5 +76,15 @@ class User extends Updatable implements
     public function userApplicationChannel()
     {
         return $this->hasMany(UserApplicationChannel::class, 'user_id', 'id');
+    }
+
+    public function userInstansi()
+    {
+        return $this->hasOne(UserInstansi::class, 'nip', 'id');
+    }
+
+    public function userJf()
+    {
+        return $this->hasOne(JF::class, 'nip', 'id');
     }
 }

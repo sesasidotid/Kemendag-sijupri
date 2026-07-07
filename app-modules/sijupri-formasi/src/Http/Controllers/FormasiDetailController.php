@@ -27,6 +27,7 @@ class FormasiDetailController
     #[Get("/formasi/{formasi_id}")]
     public function findByFormasiId($formasi_id)
     {
+        dd($formasi_id);
         return $this->formasiDetailService->findByFormasiId($formasi_id)->map(function (FormasiDetail $formasiDetail) {
             $formasiDetailDto = (new FormasiDetailDto())->fromModel($formasiDetail);
             $formasiDetailDto->jabatan_name = $formasiDetail->jabatan->name;

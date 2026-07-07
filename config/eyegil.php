@@ -292,6 +292,15 @@ return [
                     ]
                 ]
             ],
+            'testingReport' => [
+                'input' => env("BASE_PROJECT") . "storage/app/report/TestingReport.jasper",
+                'name' => 'Testing Report',
+                'storage_engine' => 'system',
+                'report_engine' => 'jasper',
+                'fileTypes' => ['xlsx', 'xls', 'csv'],
+                'parameter' => [
+                ]
+            ],
         ],
     ],
 
@@ -299,7 +308,7 @@ return [
         "approvalSiap" => env("BASE_PROJECT") . "storage/app/workflow/ApprovalSIap.bpmn",
         "approvalFormasi" => env("BASE_PROJECT") . "storage/app/workflow/ApprovalFormasi.bpmn",
         "approvalAkp" => env("BASE_PROJECT") . "storage/app/workflow/ApprovalAkp.bpmn",
-        "approvalUkom" => env("BASE_PROJECT") . "storage/app/workflow/ApprovalUkom.bpmn",
+        "approvalUkom" => storage_path("app/workflow/ApprovalUkom.bpmn"),
         'templates' => [
             'jf_task' => 'approvalSiap',
             'rw_jabatan_task' => 'approvalSiap',
@@ -383,6 +392,8 @@ return [
                     "/api/v1/exam_type",
                     "/api/v1/ukom_grade/participant",
                     "/api/v1/exam_grade/{exam_schedule_id}",
+                    "/api/v1/laporan/",  
+                    "/api/v1/laporan/" => ["post"],                
                 ]
             ],
         ],

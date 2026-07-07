@@ -38,6 +38,12 @@ class KabupatenKotaService
             ->get();
     }
 
+    public function findByProvinsiId($id)
+    {
+        return KabupatenKota::where('provinsi_id', $id)
+              ->get();
+    }
+
     public function findById($id)
     {
         return KabupatenKota::findOrThrowNotFound($id);

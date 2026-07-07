@@ -136,7 +136,7 @@ class FormasiTaskService
 
                 case FormasiFlow::FLOW_2->value:
                     $formasiDto = new FormasiDto();
-                    $formasiDto->fromArray((array) $pendingTask->objectTask->object);
+                    $formasiDto->fromArray((array) $pendingTask->objectTask->object); //simpan waktu pelaksanaan
 
                     if ($taskDto->task_action == "reject") {
                         $formasiDtoReq = (new FormasiDto())->fromArray((array) $taskDto->object)->validateFlow2Reject();

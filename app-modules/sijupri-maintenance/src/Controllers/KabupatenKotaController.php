@@ -39,6 +39,12 @@ class KabupatenKotaController
         return $this->kabupatenKotaService->findById($id);
     }
 
+    #[Get("/provinsi/{provinsi_id}")]
+    public function findByProvinsiId(Request $request)
+    {
+        return $this->kabupatenKotaService->findByProvinsiId($request->provinsi_id);
+    }
+
     #[Get("/type/{type}/{provinsi_id}")]
     public function findByTypeAndProvinsiId(Request $request)
     {

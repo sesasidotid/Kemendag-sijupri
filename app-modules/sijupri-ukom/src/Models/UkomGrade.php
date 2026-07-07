@@ -4,6 +4,7 @@ namespace Eyegil\SijupriUkom\Models;
 
 use Eyegil\Base\Commons\Migration\Column;
 use Eyegil\Base\Models\Updatable;
+use Eyegil\SijupriFormasi\Models\FormasiMapping;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class UkomGrade extends Updatable
@@ -136,5 +137,10 @@ class UkomGrade extends Updatable
     public function roomUkom()
     {
         return $this->belongsTo(RoomUkom::class, 'room_ukom_id', 'id');
+    }
+
+    public function formasiMappingList()
+    {
+        return $this->hasMany(FormasiMapping::class, 'ukom_grade_id', 'id');
     }
 }

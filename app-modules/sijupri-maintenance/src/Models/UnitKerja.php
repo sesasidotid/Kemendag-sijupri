@@ -4,6 +4,7 @@ namespace Eyegil\SijupriMaintenance\Models;
 
 use Eyegil\Base\Commons\Migration\Column;
 use Eyegil\Base\Models\Updatable;
+use Eyegil\SijupriFormasi\Models\Formasi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class UnitKerja extends Updatable
@@ -50,5 +51,10 @@ class UnitKerja extends Updatable
     public function wilayah()
     {
         return $this->belongsTo(Wilayah::class, "wilayah_code", "code");
+    }
+
+    public function formasi()
+    {
+        return $this->hasMany(Formasi::class, 'unit_kerja_id');
     }
 }

@@ -53,4 +53,9 @@ class FormasiDetail extends Updatable
     {
         return $this->hasMany(FormasiResult::class, 'formasi_detail_id', 'id');
     }
+    
+    public function formasiMappingList()
+    {
+        return $this->hasMany(FormasiMapping::class, 'formasi_detail_id', 'id');
+    }
 }

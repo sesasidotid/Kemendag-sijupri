@@ -20,6 +20,8 @@ class FormasiDto extends BaseDto
 
     public $formasi_detail_dto_list;
 
+    public $formasi_mapping_dto_list;
+
     public $formasi_dokumen_list;
 
     public function validateFlow2Approve()

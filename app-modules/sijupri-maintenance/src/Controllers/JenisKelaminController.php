@@ -19,7 +19,7 @@ class JenisKelaminController
         return $this->jenisKelaminService->findAll();
     }
 
-    #[Controller("/{code}")]
+    #[Get("/{code}")]
     public function findByCode($code)
     {
         return $this->jenisKelaminService->findByCode($code);

@@ -1,6 +1,8 @@
 <?php
 
 use Eyegil\NotificationDriverDb\Services\NotificationMessageService;
+use Eyegil\SijupriFormasi\Models\FormasiMapping;
+use Eyegil\SijupriFormasi\Services\FormasiMappingService;
 use Eyegil\SijupriUkom\Services\ExamGradeService;
 use Eyegil\SijupriUkom\Services\ExamScheduleService;
 use Eyegil\SijupriUkom\Services\RoomUkomService;
@@ -59,6 +61,23 @@ Schedule::call(function (RoomUkomService $roomUkomService, ExamGradeService $exa
     $endTime = microtime(true);
     $executionTime = $endTime - $startTime;
     Log::info("Total Execution Schedule Selection Examiner Time: " . $executionTime . " seconds");
+})->everyMinute();
+
+//FORMATION ADJUSTMENT
+Schedule::call(function(FormasiMappingService $formasiMappingService) {
+    $startTime = microtime(true);
+
+    try {
+        Log::info("Start Mapping Formation ");
+        $formasiMappingService->syncAllActiveFormasi();
+        Log::info("Finished Mapping Formation");
+    } catch (\Throwable $th) {
+    }
+
+    $endTime = microtime(true);
+    $executionTime = $endTime - $startTime;
+    Log::info("Total Execution Schedule Selection Examiner Time: " . $executionTime . " seconds");
+
 })->everyMinute();
 
 // BACKUP DATA -------------

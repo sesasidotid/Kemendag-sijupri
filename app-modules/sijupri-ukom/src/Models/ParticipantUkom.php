@@ -5,6 +5,7 @@ namespace Eyegil\SijupriUkom\Models;
 use Eyegil\Base\Commons\Migration\Column;
 use Eyegil\Base\Models\Updatable;
 use Eyegil\SecurityBase\Models\User;
+use Eyegil\SijupriFormasi\Models\FormasiMapping;
 use Eyegil\SijupriMaintenance\Models\BidangJabatan;
 use Eyegil\SijupriMaintenance\Models\Instansi;
 use Eyegil\SijupriMaintenance\Models\Jabatan;
@@ -220,5 +221,10 @@ class ParticipantUkom extends Updatable
     public function examAttendance()
     {
         return $this->hasMany(ExamAttendance::class, "participant_ukom_id", "id");
+    }
+
+    public function formasiMappingList()
+    {
+        return $this->hasMany(FormasiMapping::class, 'participant_id', 'id');
     }
 }

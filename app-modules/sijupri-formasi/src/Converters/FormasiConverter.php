@@ -5,6 +5,7 @@ namespace Eyegil\SijupriFormasi\Converters;
 use Eyegil\SijupriFormasi\Dtos\FormasiDto;
 use Eyegil\SijupriFormasi\Dtos\FormasiResultDto;
 use Eyegil\SijupriFormasi\Models\Formasi;
+use Eyegil\SijupriFormasi\Models\FormasiMapping;
 use Eyegil\StorageBase\Services\StorageService;
 use Illuminate\Support\Facades\Log;
 
@@ -16,7 +17,13 @@ class FormasiConverter
 
         $formasiDto->formasi_detail_dto_list = [];
         foreach ($formasi->formasiDetailList as $key => $formasiDetail) {
+            $mappings = FormasiMapping::query()
+                    ->where('formasi_detail_id', $formasiDetail->id)
+                    ->with('participant.nextJenjang')
+                    ->get();
+
             $formasiDto->formasi_detail_dto_list[] = FormasiDetailConverter::toDtoWithFormasiResult($formasiDetail);
+            $formasiDto->formasi_mapping_dto_list[] = FormasiMappingConverter::toMappingFormatByJabatan($formasiDetail, $mappings);
         }
         return $formasiDto;
     }
