@@ -566,7 +566,7 @@ class ParticipantUkomTaskService
 
             $userCheck = $this->userService->findByIdv2($participantUkomDto->nip);
             if ($userCheck && !$userCheck->delete_flag) {
-                throw new BusinessException("Nip Exist", "");
+                throw new RecordExistException("Nip Exist", ["nip" => $participantUkomDto->nip]);
             }
 
             if ($participantUkomDto->jenis_ukom == JenisUkom::PERPINDAHAN_JABATAN->value) {
