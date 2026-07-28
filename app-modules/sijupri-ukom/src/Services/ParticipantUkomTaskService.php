@@ -205,6 +205,7 @@ class ParticipantUkomTaskService
     {
         if (!$participant_ukom_id) {
             $pendingTaskCurrent = PendingTask::where("object_group", $nip)
+                ->where("workflow_name", $this::workflow_name)
                 ->latest('last_updated')
                 ->firstOrThrowNotFound();
             $participant_ukom_id = $pendingTaskCurrent->object_id;
@@ -828,7 +829,9 @@ class ParticipantUkomTaskService
                     $participantUkomDto->jabatan_name = $participantUkomDtoReq->jabatan_name ?? $participantUkomDto->jabatan_name;
                     $participantUkomDto->jenjang_name = $participantUkomDtoReq->jenjang_name ?? $participantUkomDto->jenjang_name;
                     $participantUkomDto->tmt_jabatan = $participantUkomDtoReq->tmt_jabatan ?? $participantUkomDto->tmt_jabatan;
-                    $participantUkomDto->pangkat_name = $participantUkomDtoReq->pangkat_name ?? $participantUkomDto->pangkat_name;
+                    $participantUkomDto->pangkat_code = $participantUkomDtoReq->pangkat_code ?? $participantUkomDto->pangkat_code;
+                    $pangkat = $this->pangkatService->findById($participantUkomDto->pangkat_code);
+                    $participantUkomDto->pangkat_name = $pangkat->pangkat_name;
                     $participantUkomDto->tmt_pangkat = $participantUkomDtoReq->tmt_pangkat ?? $participantUkomDto->tmt_pangkat;
                     $participantUkomDto->no_surat_usulan = $participantUkomDtoReq->no_surat_usulan ?? $participantUkomDto->no_surat_usulan;
                     $participantUkomDto->tgl_surat_usulan = $participantUkomDtoReq->tgl_surat_usulan ?? $participantUkomDto->tgl_surat_usulan;
