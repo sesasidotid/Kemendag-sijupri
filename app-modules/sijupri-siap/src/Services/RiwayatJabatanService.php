@@ -20,6 +20,7 @@ class RiwayatJabatanService
         if ($userContext->application_code == "sijupri-internal" || $userContext->application_code == "sijupri-external") {
             $pageable->addEqual("nip", $userContext->id);
         }
+        $pageable->addEqual("delete_flag", false);
         return $pageable->with(['jabatan', 'jenjang'])->searchHas(RiwayatJabatan::class, ['jabatan', 'jenjang']);
     }
 

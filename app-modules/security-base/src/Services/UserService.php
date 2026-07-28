@@ -43,7 +43,7 @@ class UserService
 
     public function findById($id): User
     {
-        return User::with("userRoleList")->find($id);
+        return User::with('userRoleList')->findOrThrowNotFound($id);
     }
 
     public function findByApplicationCodeAndChannel($application_code, $channel_code)
