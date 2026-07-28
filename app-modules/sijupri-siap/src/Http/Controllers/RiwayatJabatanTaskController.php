@@ -34,9 +34,16 @@ class RiwayatJabatanTaskController
         return $this->pendingTaskService->findSearch($pageable);
     }
 
-    #[Get("/{id}")]
-    public function detail() {}
-
+    #[Get("/search/{nip}")]
+    public function findSearchByNip(Request $request)
+    {
+        $pageable = new Pageable($request->query);
+        $pageable->addEqual("object_group", $request->nip);
+        $pageable->addEqual("workflow_name", 'rw_jabatan_task');
+        $pageable->addEqual("task_status", TaskStatus::PENDING->name);
+        return $this->pendingTaskService->findSearch($pageable);
+    }
+    
     #[Post("")]
     public function create(Request $request)
     {

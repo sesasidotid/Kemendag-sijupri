@@ -17,7 +17,9 @@ class PendingTaskService
 
     public function findSearch(Pageable $pageable)
     {
-        return $pageable->setOrderQueries(function (Pageable $instance, $query) {
+        return $pageable
+            ->with(['objectTask'])
+            ->setOrderQueries(function (Pageable $instance, $query) {
             if (empty($instance->sort)) {
                 $query->orderBy($instance->getTable() . '.date_created', 'desc');
             }
