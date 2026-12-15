@@ -30,7 +30,10 @@ class UkomGradeService
         })->setOrderQueries(function (Pageable $instance, Builder $query) {
             if (empty($instance->sort)) {
                 $query->orderBy($instance->getTable() . '.last_updated', 'desc');
-            }
+	    }
+
+	    $query->orderBy($instance->getTable() . '.id', 'asc');
+
         })->setWhereQueries(function (Pageable $instance, Builder $query) {
             $query->where($instance->getTable() . '.delete_flag', false);
             $query->where($instance->getTable() . '.inactive_flag', false);
@@ -63,7 +66,7 @@ class UkomGradeService
             ->where('participant_id', $participantId);
 
         if (!$isAdmin) {
-            $query->whereHas("participantUkom", function ($q) {
+           $query->whereHas("participantUkom", function ($q) {
                 $q->where("grade_visibility", true);
             });
         }

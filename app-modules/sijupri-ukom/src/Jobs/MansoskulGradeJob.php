@@ -127,14 +127,22 @@ class MansoskulGradeJob implements ShouldQueue
         foreach ($mansoskulTypes as $i => $type) {
             $score = isset($values[1 + $i]) ? (trim($values[1 + $i]) == '-' ? null : $values[1 + $i]) : 0;
 
-            $grade = new ExamGradeMansoskul();
+	    $grade = ExamGradeMansoskul::where("exam_type_mansoskul_code", $type)
+                ->where("room_ukom_id", $participantRoomUkom->room_id)
+                ->where("participant_id", $participant->id)->first() ?? new ExamGradeMansoskul();
             $grade->fromArray([
                 'exam_type_mansoskul_code' => $type,
                 'room_ukom_id' => $participantRoomUkom->room_id,
                 'participant_id' => $participant->id,
                 'score' => $score
-            ]);
-            $grade->saveWithUuid();
+	    ]);
+
+	    if ($grade->exists) {
+    		$grade->save();
+	    } else {
+    		$grade->saveWithUuid();
+	    }
+
         }
     }
 

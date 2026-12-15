@@ -31,7 +31,7 @@ class JFService
         JF::query();
         $pageable->addEqual("delete_flag", false);
         $pageable->addEqual("inactive_flag", false);
-        return $pageable->with(['user'])
+        return $pageable->with(['user', 'unitKerja', 'riwayatJabatan.jabatan', 'riwayatJabatan.jenjang'])
             ->setWhereQueries(function (Pageable $pageable, Builder $query) use ($urlQuery) {
 
                 if (!empty($urlQuery["eq_instansi_id"]) || !empty($urlQuery["eq_provinsi_id"]) || !empty($urlQuery["eq_kabupaten_id"]) || !empty($urlQuery["eq_kota_id"])) {

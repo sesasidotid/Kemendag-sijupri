@@ -44,11 +44,15 @@ class ProvinsiService
             $instansi = new Instansi();
             $instansi->name = "Badan Kepegawaian dan Pengembangan Sumber Daya Manusia Provinsi " . $provinsi->name;
             $instansi->instansi_type_code = "IT3";
+            $instansi->provinsi_id = $provinsi->id;
+            $instansi->created_by = $userContext->id;
             $instansi->saveWithUUid();
 
             $instansi = new Instansi();
             $instansi->name = "Badan Kepegawaian Daerah Provinsi " . $provinsi->name;
             $instansi->instansi_type_code = "IT3";
+            $instansi->provinsi_id = $provinsi->id;
+            $instansi->created_by = $userContext->id;
             $instansi->saveWithUUid();
 
             return $provinsi;

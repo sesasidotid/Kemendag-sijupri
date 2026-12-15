@@ -355,6 +355,7 @@ return [
                     "/api/v1/test_notify/verify/siap" => ["post"],
                     "/api/v1/document_ukom/jenis_ukom/{jenis_ukom}",
                     "/api/v1/participant_ukom/task" => ["post"],
+                    "/api/v1/participant_ukom/{id}" => ["get"],
                     "/api/v1/participant_ukom/task/non_jf/submit" => ["post"],
                     "/api/v1/participant_ukom/task/non_jf",
                     "/api/v1/participant_ukom_detail",
@@ -382,7 +383,9 @@ return [
                     "/api/v1/password/forgot" => ["put"],
                     "/api/v1/exam_type",
                     "/api/v1/ukom_grade/participant",
-                    "/api/v1/exam_grade/{exam_schedule_id}",
+                    "/api/v1/ukom_grade/participant/{participant_id}" => ["get"],
+		            "/api/v1/exam_grade/{exam_schedule_id}",
+                    "/api/v1/participant_ukom/{id}",
                 ]
             ],
         ],

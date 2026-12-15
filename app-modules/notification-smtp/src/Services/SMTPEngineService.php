@@ -30,7 +30,7 @@ class SMTPEngineService extends Mailable
     public function envelope()
     {
         return new Envelope(
-            from: new Address($this->notificationDto->from ?? env("MAIL_FROM_ADDRESS", 'do-not-reply@eyegil.com'), $this->notificationDto->alias ?? env("MAIL_FROM_NAME", 'do-not-reply')),
+            from: new Address($this->notificationDto->from ?? config("mail.from.address", 'do-not-reply@eyegil.com'), $this->notificationDto->alias ?? config("mail.from.name", 'do-not-reply')),
             subject: $this->notificationDto->subject ?? 'No Subject'
         );
     }

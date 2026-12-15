@@ -26,7 +26,10 @@ use Eyegil\StorageBase\Services\StorageService;
 use Eyegil\StorageSystem\Services\StorageSystemService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Process;
 use setasign\Fpdi\Fpdi;
+use setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
+use setasign\Fpdi\PdfParser\PdfParserException;
 
 class ExamService
 {
@@ -446,6 +449,48 @@ class ExamService
         }
     }
 
+
+    /**
+     * Load a PDF into FPDI. The free FPDI parser cannot read PDF 1.5+ files that use
+     * compressed cross-reference/object streams, so on failure the file is converted to
+     * PDF 1.4 with Ghostscript (cached next to the bucket) and loaded again.
+     */
+    private function setFpdiSourceFile(Fpdi $pdf, string $file): int
+    {
+        try {
+            return $pdf->setSourceFile($file);
+        } catch (CrossReferenceException | PdfParserException $e) {
+            Log::warning("FPDI cannot parse {$file}, converting to PDF 1.4: " . $e->getMessage());
+        }
+
+        $cacheDir = storage_path('app/buckets/lms/_fpdi_compat');
+        if (!is_dir($cacheDir)) {
+            mkdir($cacheDir, 0775, true);
+        }
+        $converted = $cacheDir . '/' . md5($file . '|' . filemtime($file) . '|' . filesize($file)) . '.pdf';
+
+        if (!is_file($converted)) {
+            $tmp = $converted . '.' . uniqid() . '.tmp';
+            $result = Process::timeout(120)->run([
+                'gs', '-q', '-dNOPAUSE', '-dBATCH', '-dSAFER',
+                '-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.4',
+                '-o', $tmp, $file,
+            ]);
+
+            if ($result->failed() || !is_file($tmp) || filesize($tmp) === 0) {
+                @unlink($tmp);
+                throw new BusinessException(
+                    "Gagal memproses file soal PDF: " . basename($file) . ". " . trim($result->errorOutput()),
+                    "PDF-00001"
+                );
+            }
+            rename($tmp, $converted);
+        }
+
+        return $pdf->setSourceFile($converted);
+    }
+
+
     private function generateExamQuestion($examSchedule, $participant_id)
     {
 
@@ -540,7 +585,8 @@ class ExamService
                     }
 
                     foreach ($files as $file) {
-                        $pageCount = $pdf->setSourceFile($file);
+                        //$pageCount = $pdf->setSourceFile($file);
+                        $pageCount = $this->setFpdiSourceFile($pdf, $file);
 
                         for ($pageNo = 1; $pageNo <= $pageCount; $pageNo++) {
                             $templateId = $pdf->importPage($pageNo);

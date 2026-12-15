@@ -63,11 +63,15 @@ class KabupatenKotaService
             $instansi = new Instansi();
             $instansi->name = "Badan Kepegawaian dan Pengembangan Sumber Daya Manusia " . ucwords(strtolower($kabupatenKota->type)) . " " . ucwords(strtolower($kabupatenKota->name));
             $instansi->instansi_type_code = $kabupatenKota->type == "KABUPATEN" ? "IT4" : "IT5";
+            $this->fillInstansiRegion($instansi, $kabupatenKota);
+            $instansi->created_by = $userContext->id;
             $instansi->saveWithUUid();
 
             $instansi = new Instansi();
             $instansi->name = "Badan Kepegawaian Daerah " . ucwords(strtolower($kabupatenKota->type)) . " " . ucwords(strtolower($kabupatenKota->name));
             $instansi->instansi_type_code = $kabupatenKota->type == "KABUPATEN" ? "IT4" : "IT5";
+            $this->fillInstansiRegion($instansi, $kabupatenKota);
+            $instansi->created_by = $userContext->id;
             $instansi->saveWithUUid();
 
             return $kabupatenKota;
@@ -86,5 +90,15 @@ class KabupatenKotaService
 
             return $kabupatenKota;
         });
+    }
+
+    private function fillInstansiRegion(Instansi $instansi, KabupatenKota $kabupatenKota): void
+    {
+        $instansi->provinsi_id = $kabupatenKota->provinsi_id;
+        if ($kabupatenKota->type == "KABUPATEN") {
+            $instansi->kabupaten_id = $kabupatenKota->id;
+        } else {
+            $instansi->kota_id = $kabupatenKota->id;
+        }
     }
 }
