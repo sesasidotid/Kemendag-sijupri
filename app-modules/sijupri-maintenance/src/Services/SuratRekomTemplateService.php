@@ -83,6 +83,8 @@ class SuratRekomTemplateService
 
     public function generateUkomRekom()
     {
+        set_time_limit(900);
+
         $ukomGradeList = UkomGrade::with([
             "participantUkom.pendidikanTerakhir",
             "participantUkom.nextJabatan",
@@ -188,7 +190,29 @@ class SuratRekomTemplateService
                     $tanggal_lahir = Carbon::parse($ukomGrade->participantUkom->tanggal_lahir)->format('d-m-Y');
                 }
 
-                $jabatan_sekarang = $ukomGrade->participantUkom->jabatan_name;
+                $participant = $ukomGrade->participantUkom;
+
+                if ($isJf) {
+                    $jenjangName = $participant->jenjang_name
+                        ?? $participant->jenjang?->name;
+
+                    $jabatan_sekarang = trim(
+                        $participant->jabatan_name . ' ' . ($jenjangName ?? '')
+                    );
+                } else {
+                    $jenjangName = $participant->jenjang_name
+                        ?? $participant->jenjang?->name;
+
+                    if (in_array($jenjangName, [null, '', '-'], true)) {
+                        $jenjangName = null;
+                    }
+
+                    $jabatan_sekarang = trim(
+                        $participant->jabatan_name . ' ' . ($jenjangName ?? '')
+                    );
+		}
+
+ //               $jabatan_sekarang = $ukomGrade->participantUkom->jabatan_name;
 
                 $jabatan_tujuan = $ukomGrade->participantUkom->nextJabatan->name;
                 $jenjang_tujuan = $ukomGrade->participantUkom->nextJenjang->name;
@@ -239,7 +263,7 @@ class SuratRekomTemplateService
                     $teknis_percentage = '100';
                     $mansoskul_percentage = '0';
                     $nilai_teknis = number_format((float) $ukomGrade->ukt, 2, '.', '');
-                    $bobot_teknis = number_format((float) $ukomGrade->nb_ukt, 2, '.', '');
+                    $bobot_teknis = number_format((float) $ukomGrade->ukt, 2, '.', '');
                     $nilai_manajerial = '-';
                     $bobot_manajerial = '-';
                 } else {

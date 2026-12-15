@@ -37,6 +37,13 @@ class UnitKerjaController
         return $this->unitKerjaService->findById($id);
     }
 
+
+    #[Get("/{id}/usage")]
+    public function findUsage($id)
+    {
+        return $this->unitKerjaService->findUsage($id);
+    }
+
     #[Get("/instansi/{instansi_id}")]
     public function findByInstansiId($instansi_id)
     {

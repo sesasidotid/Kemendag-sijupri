@@ -117,18 +117,25 @@ class UkomGradeJob implements ShouldQueue
                     'participant_id' => $participantUkom->id,
                 ]);
 
-                $this->calculatev2(true, $participantRoomUkom, $ukomGrade, ...$this->getExamGrades($participantUkom, $participantRoomUkom, $examGradeService));
+                $this->calculatev2($ukomGrade->jpm === null, $participantRoomUkom, $ukomGrade, ...$this->getExamGrades($participantUkom, $participantRoomUkom, $examGradeService));
             }
         });
     }
 
     private function calculatev2(bool $isMansoskulSkip, ParticipantRoomUkom $participantRoomUkom, UkomGrade $ukomGrade, ?ExamGrade $examGradeCat, ?ExamGrade $examGradeWawancara, ?ExamGrade $examGradeMakalah, ?ExamGrade $examGradeSeminar, ?ExamGrade $examGradePraktik, ?ExamGrade $examGradePortofolio, ?ExamGrade $examGradeStudiKasus)
     {
-        $roomUkom = $participantRoomUkom->roomUkom;
+       // $roomUkom = $participantRoomUkom->roomUkom;
 
-        $ukomFormula = UkomFormula::where("jabatan_code", $roomUkom->jabatan_code)
-            ->where("jenjang_code", $roomUkom->jenjang_code)
-            ->first();
+        //$ukomFormula = UkomFormula::where("jabatan_code", $roomUkom->jabatan_code)
+        //    ->where("jenjang_code", $roomUkom->jenjang_code)
+        //    ->first();
+           
+
+        $participant = $participantRoomUkom->participantUkom;
+
+        $ukomFormula = UkomFormula::where("jabatan_code", $participant->next_jabatan_code)
+           ->where("jenjang_code", $participant->next_jenjang_code)
+           ->first();
 
         if ($examGradeCat) {
             $ukomGrade->cat_grade_id = $examGradeCat->id;

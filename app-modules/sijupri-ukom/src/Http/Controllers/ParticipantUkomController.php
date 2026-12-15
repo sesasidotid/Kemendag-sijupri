@@ -2,6 +2,7 @@
 
 namespace Eyegil\SijupriUkom\Http\Controllers;
 
+use Eyegil\Base\Commons\EncriptionKey;
 use Eyegil\Base\Commons\Rest\Controller;
 use Eyegil\Base\Commons\Rest\Get;
 use Eyegil\Base\Commons\Rest\Delete;
@@ -41,6 +42,13 @@ class ParticipantUkomController
         if ($participantUkom->rekomendasi) {
             $participantUkom->rekomendasi_url = $this->storageService->getUrl("system", "ukom", $participantUkom->rekomendasi);
         }
+
+        $eyegilKey = EncriptionKey::findByData([
+            'participant_ukom_id' => $participantUkom->id,
+        ]);
+
+        $participantUkom->secret_key = $eyegilKey?->id;
+
         return $participantUkom;
     }
 

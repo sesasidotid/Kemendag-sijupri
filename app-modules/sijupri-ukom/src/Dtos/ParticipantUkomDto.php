@@ -65,7 +65,9 @@ class ParticipantUkomDto extends UserDto
     public $ukom_ban_dto;
 
     public $room_ukom_dto;
-
+    
+    public $secret_key;
+    
     public function validateSaveWithJF()
     {
 

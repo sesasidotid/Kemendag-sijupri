@@ -2,6 +2,7 @@
 
 namespace Eyegil\WorkflowBase\Http\Controllers;
 
+use Eyegil\Base\Commons\EncriptionKey;
 use Eyegil\Base\Commons\Rest\Controller;
 use Eyegil\Base\Commons\Rest\Delete;
 use Eyegil\Base\Commons\Rest\Get;
@@ -38,7 +39,17 @@ class PendingTaskController
     #[Get("/{id}")]
     public function findById(Request $request)
     {
-        return $this->pendingTaskService->findById($request->id);
+        $pendingTask = $this->pendingTaskService->findById($request->id);
+
+        if ($pendingTask->workflow_name == 'participant_ukom_task') {
+            $eyegilKey = EncriptionKey::findByData([
+                'participant_ukom_id' => $pendingTask->objectTask?->object?->id,
+            ]);
+	   
+            $pendingTask->secret_key = $eyegilKey?->id;
+	}
+
+	return $pendingTask;
     }
 
     #[Get("/wf_name/{workflow_name}/{object_id}")]

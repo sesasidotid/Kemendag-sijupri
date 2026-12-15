@@ -205,6 +205,7 @@ class ParticipantUkomTaskService
     {
         if (!$participant_ukom_id) {
             $pendingTaskCurrent = PendingTask::where("object_group", $nip)
+                ->where("workflow_name", $this::workflow_name)
                 ->latest('last_updated')
                 ->firstOrThrowNotFound();
             $participant_ukom_id = $pendingTaskCurrent->object_id;
@@ -453,10 +454,6 @@ class ParticipantUkomTaskService
 
                 $participantUkomDto->user_id = $participantUkomDto->id;
             } else {
-                if ($this->participantUkomService->findByUserId("PU-" . $participantUkomDto->nip)) {
-                    throw new RecordExistException("participant with nip " . $participantUkomDto->nip . " already exist");
-                }
-
                 $participantUkomDto->id = "PU-" . $participantUkomDto->nip;
                 $participantUkomDto->role_code_list = [];
                 $participantUkomDto->application_code = 'siukom-participant';
@@ -596,10 +593,6 @@ class ParticipantUkomTaskService
 
                 $participantUkomDto->user_id = $participantUkomDto->id;
             } else {
-                if ($this->participantUkomService->findByUserId("PU-" . $participantUkomDto->nip)) {
-                    throw new RecordExistException("participant with nip " . $participantUkomDto->nip . " already exist");
-                }
-
                 $participantUkomDto->id = "PU-" . $participantUkomDto->nip;
                 $participantUkomDto->role_code_list = [];
                 $participantUkomDto->application_code = 'siukom-participant';
@@ -726,8 +719,7 @@ class ParticipantUkomTaskService
         $userContext = user_context();
         if (($userContext === null || in_array($userContext->application_code, ["sijupri-internal", "sijupri-external"])) && $taskDto->task_action != 'ukom_flow_1') {
             throw new BusinessException("Not Accessible Task action", "");
-        }
-
+	}
 
         return DB::transaction(function () use ($taskDto, $key) {
             $pendingTask = $this->workflowService->findTaskById($taskDto->id);

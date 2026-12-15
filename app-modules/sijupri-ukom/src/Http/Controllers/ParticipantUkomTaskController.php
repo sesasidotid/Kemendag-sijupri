@@ -131,7 +131,7 @@ class ParticipantUkomTaskController
     #[Post("/non_jf/submit")]
     public function nonJfSubmit(Request $request)
     {
-        $query = $request->query();
+	$query = $request->query();
         $taskDto = TaskDto::fromRequest($request);
         return $this->participantUkomTaskService->nonJfSubmit($taskDto, $query['key']);
     }

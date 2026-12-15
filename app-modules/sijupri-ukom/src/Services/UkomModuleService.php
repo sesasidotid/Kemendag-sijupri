@@ -184,7 +184,7 @@ class UkomModuleService
                 $multipleChoiceDtoD->correct = (strtolower($value[1]) == Choices::D->value);
                 $questionDto->multiple_choice_dto_list[] = $multipleChoiceDtoD;
 
-                if (isset($value[6]) && $value[6]) {
+                if (isset($value[7]) && $value[7]) {
                     $multipleChoiceDtoE = new MultipleChoiceDto();
                     $multipleChoiceDtoE->choice_id = Choices::E->value;
                     $multipleChoiceDtoE->choice_value = $value[7];
@@ -245,7 +245,7 @@ class UkomModuleService
 
                 $associationTempName = $questionDto->association . '-' . $questionDto->association_id;
                 if (!in_array($associationTempName, $deletedAssociation)) {
-                    $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::WAWANCARA, $questionDto->association, $questionDto->association_id);
+                    $this->questionService->deleteByModuleIdAndAssociationAndAssociationId(ExamTypes::MAKALAH, $questionDto->association, $questionDto->association_id);
                     $deletedAssociation[] = $associationTempName;
                 }
                 $this->questionService->save($questionDto);

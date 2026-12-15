@@ -49,7 +49,9 @@ class ParticipantUkomService
 
     public function findById($id)
     {
-        return ParticipantUkom::findOrThrowNotFound($id);
+        $participantUkom = ParticipantUkom::findOrThrowNotFound($id);
+    
+        return $participantUkom;
     }
 
     public function findByUserId($user_id)

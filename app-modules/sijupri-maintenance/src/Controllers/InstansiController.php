@@ -8,6 +8,7 @@ use Eyegil\Base\Commons\Rest\Get;
 use Eyegil\Base\Commons\Rest\Post;
 use Eyegil\Base\Commons\Rest\Put;
 use Eyegil\Base\Pageable;
+use Eyegil\SijupriMaintenance\Dtos\InstansiDto;
 use Eyegil\SijupriMaintenance\Services\InstansiService;
 use Illuminate\Http\Request;
 
@@ -54,21 +55,29 @@ class InstansiController
         return $this->instansiService->findByKabupatenKotaiId($request->kabupaten_kota_id);
     }
 
+    #[Get("/{id}/usage")]
+    public function findUsage($id)
+    {
+        return $this->instansiService->findUsage($id);
+    }
+
     #[Post()]
     public function save(Request $request)
     {
-        return $this->instansiService->save($request->all());
+        $instansiDto = InstansiDto::fromRequest($request)->validateSave();
+        return $this->instansiService->save($instansiDto);
     }
 
     #[Put()]
     public function update(Request $request)
     {
-        return $this->instansiService->update($request->all());
+        $instansiDto = InstansiDto::fromRequest($request)->validateUpdate();
+        return $this->instansiService->update($instansiDto);
     }
 
-    #[Delete()]
-    public function delete(Request $request)
+    #[Delete("/{id}")]
+    public function delete($id)
     {
-        return $this->instansiService->delete($request->id);
+        return $this->instansiService->delete($id);
     }
 }
